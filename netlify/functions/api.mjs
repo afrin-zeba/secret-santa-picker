@@ -69,7 +69,7 @@ export default async (req) => {
       await save(g);
     }
     return json({
-      people: g.names.map((name, i) => ({ name, code: g.codes[i], joined: g.seen[i] > 0, wish: !!g.wishes[i], vibe: !!g.vibes?.[i], guessed: (g.guesses?.[i] ?? -1) >= 0 })),
+      people: g.names.map((name, i) => ({ name, code: g.codes[i], joined: g.seen[i] > 0, wish: !!g.wishes[i], vibe: g.vibes?.[i] || "", guessed: (g.guesses?.[i] ?? -1) >= 0 })),
       budget: g.budget, date: g.date, revealed: g.revealed,
       guessOpen: guessingOpen(g), guessForced: !!g.guessOpen,
     });
@@ -125,7 +125,7 @@ export default async (req) => {
     guessOpen: guessingOpen(g),
     guessCount: g.guesses.filter((x) => x >= 0).length,
     myVibe: g.vibes[me], gifteeVibe: g.vibes[giftee],
-    status: g.names.map((n, i) => ({ name: n, joined: g.seen[i] > 0, wish: !!g.wishes[i], vibe: !!g.vibes[i], guessed: g.guesses[i] >= 0 })),
+    status: g.names.map((n, i) => ({ name: n, joined: g.seen[i] > 0, wish: !!g.wishes[i], vibe: g.vibes[i] || "", guessed: g.guesses[i] >= 0 })),
     reveal: g.revealed ? g.names.map((n, i) => ({ santa: n, giftee: g.names[g.map[i]] })) : null,
     board: g.revealed ? leaderboard(g) : null,
   });
