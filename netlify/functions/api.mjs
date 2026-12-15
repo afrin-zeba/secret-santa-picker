@@ -47,6 +47,8 @@ export default async (req) => {
       tz: cleanTz(body.tz),
       wishes: names.map(() => ""),
       guesses: names.map(() => -1),
+      bingo: names.map(() => 0),
+      bingoFull: names.map(() => 0),
       vibes: names.map(() => ""),
       seen: names.map(() => 0),
       msgs: [],
@@ -72,6 +74,7 @@ export default async (req) => {
       people: g.names.map((name, i) => ({ name, code: g.codes[i], joined: g.seen[i] > 0, wish: !!g.wishes[i], vibe: g.vibes?.[i] || "", guessed: (g.guesses?.[i] ?? -1) >= 0 })),
       budget: g.budget, date: g.date, revealed: g.revealed,
       guessOpen: guessingOpen(g), guessForced: !!g.guessOpen,
+      bingoRace: bingoRace(g),
     });
   }
 
@@ -82,12 +85,22 @@ export default async (req) => {
   const santa = g.map.indexOf(me);
   g.guesses ||= g.names.map(() => -1);
   g.vibes ||= g.names.map(() => "");
+  g.bingo ||= g.names.map(() => 0);
+  g.bingoFull ||= g.names.map(() => 0);
   let changed = false;
 
   if (action === "wish") { g.wishes[me] = clean(body.text, 1500); changed = true; }
   if (action === "quiz") {
     if (!VIBES.includes(body.vibe)) return json({ error: "Unknown vibe." }, 400);
     g.vibes[me] = body.vibe; changed = true;
+  }
+  if (action === "bingo") {
+    // 9 squares stored as a bitmask, one bit per prompt; private to each person
+    const c = Number(body.cells);
+    if (!Number.isInteger(c) || c < 0 || c > 511) return json({ error: "Bad card." }, 400);
+    g.bingo[me] = c; changed = true;
+    // remember when someone first fills their whole card (kept even if they untick later)
+    if (c === 511 && !g.bingoFull[me]) g.bingoFull[me] = Date.now();
   }
   if (action === "guess") {
     if (g.revealed) return json({ error: "Guessing closed at the big reveal." }, 400);
@@ -125,11 +138,18 @@ export default async (req) => {
     guessOpen: guessingOpen(g),
     guessCount: g.guesses.filter((x) => x >= 0).length,
     myVibe: g.vibes[me], gifteeVibe: g.vibes[giftee],
+    myBingo: g.bingo[me] || 0,
+    bingoRace: bingoRace(g),
     status: g.names.map((n, i) => ({ name: n, joined: g.seen[i] > 0, wish: !!g.wishes[i], vibe: g.vibes[i] || "", guessed: g.guesses[i] >= 0 })),
     reveal: g.revealed ? g.names.map((n, i) => ({ santa: n, giftee: g.names[g.map[i]] })) : null,
     board: g.revealed ? leaderboard(g) : null,
   });
 };
+
+// Who filled their whole bingo card, in order. Only names and times, never what's on anyone's card.
+function bingoRace(g) {
+  return (g.bingoFull || []).map((t, i) => ({ name: g.names[i], t })).filter((x) => x.t).sort((a, b) => a.t - b.t);
+}
 
 // Guessing opens on gift swap day (in the organizer's timezone) or when the organizer opens it early.
 function guessingOpen(g) {
