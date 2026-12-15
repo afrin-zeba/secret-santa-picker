@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa</title>
+<meta name="theme-color" content="#7b2226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Secret Santa">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="preload" href="/fonts/homemade-apple.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/alice.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Headings: Homemade Apple. Everything else: Alice. */
+@font-face{font-family:"Homemade Apple";src:url(/fonts/homemade-apple.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Alice;src:url(/fonts/alice.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--h:"Homemade Apple",cursive;--b:Alice,Georgia,serif;--paper:#f4e9da;--card:#fffaf2;--ink:#3b2420;--mut:#7d6559;--cran:#7b2226;--cran2:#9e2a2f;--pine:#2f4a3a;--gold:#e2b04a;--pink:#e7a6b3;--blush:#fbe3e7;--line:#e6d3bd}
+*{box-sizing:border-box;min-width:0}
+b,strong{font-weight:400;color:var(--cran)}
+body{margin:0;background:var(--paper) radial-gradient(rgba(123,34,38,.06) 1px,transparent 1.5px) 0 0/22px 22px;color:var(--ink);font:17px/1.6 var(--b);overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--h);font-weight:400;line-height:1.5}
+/* Homemade Apple's space is very narrow and capitals like S have long lead-in strokes, so give words room */
+h1,h2,h3,header .kicker,#who,.pp b,.tag .big,.st b,.vtag .vn,.gtags button,.verdict .vn,.rule b,.rv-list li b,.lb .nm,footer span{word-spacing:.45em}
+.gtags button small,.st span,.pp small{word-spacing:normal}
+h2{font-size:25px;color:var(--cran);margin-bottom:8px}
+h3{font-size:19px;color:var(--pine)}
+button,input,textarea{font:inherit;font-size:16px}
+button,.btn{cursor:pointer;border:0;border-radius:999px;min-height:46px;padding:8px 22px;font-family:var(--b);font-weight:400;font-size:17px;background:var(--cran);color:#fff7ec;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #4f1417;transition:transform .15s}
+button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #4f1417}
+button.ghost,.btn.ghost{background:var(--card);color:var(--cran);border:2px dashed var(--cran);box-shadow:none}
+.btn.wa{background:var(--pine);box-shadow:0 3px 0 #1c2e24}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+input,textarea{width:100%;padding:11px 14px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:var(--b)}
+input:focus,textarea:focus{border-color:var(--pink);outline:none;box-shadow:0 0 0 4px rgba(231,166,179,.35)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+.mut{color:var(--mut)}.hide{display:none!important}
+.plaid{height:22px;background-color:#24382c;background-image:repeating-linear-gradient(90deg,rgba(158,42,47,.8) 0 6px,transparent 6px 11px,rgba(255,240,220,.45) 11px 12px,transparent 12px 18px),repeating-linear-gradient(0deg,rgba(158,42,47,.8) 0 6px,transparent 6px 11px,rgba(255,240,220,.45) 11px 12px,transparent 12px 18px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 40 40"><path d="M20 2l4.6 11.2L36.5 12l-9 8 3.4 11.7L20 25.4 9.1 31.7 12.5 20l-9-8 11.9 1.2z" fill="#e2b04a" stroke="#c9952f" stroke-width="1" stroke-linejoin="round"/></symbol>
+  <symbol id="bow" viewBox="0 0 80 60"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M40 24C30 8 6 4 8 18c2 12 22 10 32 6z"/><path d="M40 24C50 8 74 4 72 18c-2 12-22 10-32 6z"/><path d="M38 26l-14 30 8-4 4 7 6-31"/><path d="M42 26l14 30-8-4-4 7-6-31"/><ellipse cx="40" cy="24" rx="5" ry="4.5" fill="currentColor"/></g></symbol>
+</svg>
+
+<style>
+header{background:var(--cran);color:#fff4e6;position:relative;overflow:hidden;text-align:center;padding:88px 0 30px}
+header .snow{position:absolute;inset:0;pointer-events:none}
+.hang{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;transform-origin:top center;animation:sway 5s ease-in-out infinite alternate}
+.hang i{width:2px;background:var(--gold);opacity:.8}
+.hang svg{margin-top:-4px}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+header .kicker{font-family:var(--h);font-size:clamp(17px,3.6vw,22px);color:#fbd9df;display:block}
+header h1{font-size:clamp(36px,9vw,62px);line-height:1.4;position:relative}
+#who{font-family:var(--h);font-size:19px;margin-top:2px;min-height:1em}
+.meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.pill{font-size:16px;font-weight:400;border:2px dashed rgba(255,244,230,.6);border-radius:999px;padding:4px 16px}
+</style>
+<header>
+  <svg class="snow" aria-hidden="true" width="100%" height="100%"><defs><pattern id="sn" width="70" height="60" patternUnits="userSpaceOnUse"><circle cx="8" cy="10" r="2" fill="#fff"/><circle cx="44" cy="34" r="1.5" fill="#fff"/><circle cx="62" cy="6" r="1.2" fill="#fff"/><circle cx="24" cy="52" r="1.6" fill="#fff"/><circle cx="56" cy="50" r="1" fill="#fff"/></pattern></defs><rect width="100%" height="100%" fill="url(#sn)" opacity=".75"/></svg>
+  <div class="hang" style="left:7%;animation-delay:-1s"><i style="height:70px"></i><svg width="42" height="42"><use href="#star"/></svg></div>
+  <div class="hang" style="left:24%;animation-delay:-3s"><i style="height:30px"></i><svg width="30" height="30"><use href="#star"/></svg></div>
+  <div class="hang" style="right:22%;animation-delay:-2s"><i style="height:44px"></i><svg width="34" height="34"><use href="#star"/></svg></div>
+  <div class="hang" style="right:6%;animation-delay:-4s"><i style="height:86px"></i><svg width="44" height="44"><use href="#star"/></svg></div>
+  <div class="wrap" style="position:relative">
+    <span class="kicker">our cozy little</span>
+    <h1>Secret Santa</h1>
+    <div id="who"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+</header>
+<div class="plaid"></div>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px dashed var(--line)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:8px;padding-bottom:8px;max-width:640px}
+nav.tabs a{text-decoration:none;color:var(--cran);font-weight:400;font-size:clamp(13px,3.6vw,16px);padding:8px 4px;border-radius:999px;border:2px solid transparent;white-space:nowrap;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}
+nav.tabs a[aria-current=page]{background:var(--cran);color:#fff7ec}
+nav.tabs a:not([aria-current]):hover{border-color:var(--pink)}
+nav.tabs a i{font-style:normal;display:inline-block;min-width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle}
+</style>
+<nav class="tabs hide" id="tabs"><div class="wrap">
+  <a href="#gift">My gift</a><a href="#vibe">Vibe quiz<i id="dotVibe" class="hide"></i></a><a href="#guess">Guess<i id="dotGuess" class="hide"></i></a><a href="#board">Leaderboard</a>
+</div></nav>
+
+<style>
+main.wrap{padding-top:44px;padding-bottom:50px}
+.panel{background:var(--card);border-radius:30px;padding:28px 26px;margin-bottom:24px;position:relative;box-shadow:0 10px 30px -20px rgba(80,30,20,.5)}
+.panel::before{content:"";position:absolute;inset:9px;border:2px dashed rgba(123,34,38,.28);border-radius:23px;pointer-events:none}
+.panel>*{position:relative}
+.msg{padding:30px 0;text-align:center}
+.msg .h{width:min(240px,70%);height:auto;display:block;margin:0 auto 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.field{margin-bottom:14px}.field label,.lab{display:block;font-weight:400;color:var(--pine);margin-bottom:4px}
+.six{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.note{font-size:14px;color:var(--mut);margin-top:6px}
+.ok{color:var(--pine);font-weight:400}.err{color:var(--cran2);font-weight:400}
+hr{border:0;border-top:2px dashed var(--line);margin:22px 0}
+.bowtop{position:absolute;top:-24px;left:50%;width:62px;height:46px;margin-left:-31px;color:var(--cran)}
+.sticker{display:inline-block;background:var(--blush);color:var(--cran);border:2px dashed var(--pink);border-radius:999px;padding:2px 14px;font-weight:400;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px}
+</style>
+<main class="wrap">
+  <div id="loading" class="msg mut"><img class="h" src="/house.webp" alt="A gingerbread house">warming up the cocoa…</div>
+  <div id="oops" class="msg hide"><img class="h" src="/house.webp" alt="A gingerbread house"><h2>Oh no!</h2><p class="mut" id="oopsText"></p></div>
+  <div id="noKey" class="msg hide"><img class="h" src="/house.webp" alt="A gingerbread house"><h2>Find your little link</h2><p class="mut">The organizer sends everyone their own private link.<br>Open yours to see who you're shopping for.</p></div>
+
+  <!-- setup -->
+  <section id="setup" class="panel hide" style="margin-top:20px">
+    <svg class="bowtop"><use href="#bow"/></svg>
+    <h2>Let's set it up</h2>
+    <p class="mut" style="margin-top:0">Write down everyone's name, then draw. Nobody gets themselves, and it goes round in one big circle so no two people just swap.</p>
+    <div class="field"><label>The six of you</label><div class="six" id="nameIn"></div></div>
+    <div class="six">
+      <div class="field"><label for="budget">Budget</label><input id="budget" placeholder="₹1,000"></div>
+      <div class="field"><label for="date">Gift swap day</label><input id="date" type="date"></div>
+    </div>
+    <div class="row" style="margin-top:6px"><button id="drawBtn">Draw names ✨</button><span id="setupErr" class="err"></span></div>
+  </section>
+
+  <!-- organizer -->
+  <section id="admin" class="hide">
+    <div class="panel" style="background:var(--blush)">
+      <h2>Your organizer page</h2>
+      <p style="margin:0">Bookmark this page! Its link is your only way back in as organizer, so keep it to yourself.</p>
+    </div>
+    <div class="panel">
+      <h2>Send out the links</h2>
+      <p class="mut" style="margin-top:0">Each link is private. Whoever opens it sees that person's giftee, so send each one only to its owner.</p>
+      <style>.pp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0;border-bottom:2px dashed var(--line)}.pp:last-child{border:0}.pp b{display:block;font-family:var(--h);font-weight:400;font-size:20px;color:var(--cran);line-height:1.7;margin-bottom:2px}.pp small{display:block;color:var(--mut);font-size:14px}@media(max-width:560px){.pp{grid-template-columns:minmax(0,1fr)}}</style>
+      <div id="links"></div>
+    </div>
+    <div class="panel">
+      <h2>The details</h2>
+      <div class="six">
+        <div class="field"><label for="oBudget">Budget</label><input id="oBudget"></div>
+        <div class="field"><label for="oDate">Gift swap day</label><input id="oDate" type="date"></div>
+      </div>
+      <div class="row"><button id="oSave">Save</button><span id="oSaved" class="ok"></span></div>
+      <hr>
+      <div class="row"><button class="ghost" id="oGuess"></button><span class="note" style="margin:0" id="oGuessNote"></span></div>
+      <hr>
+      <div class="row"><button id="oReveal"></button><span class="note" style="margin:0" id="oRevealNote"></span></div>
+      <hr>
+      <span class="lab">Start over</span>
+      <p class="note" style="margin-top:0">Clears the draw, wishlists, quiz results, guesses and messages. Old links stop working.</p>
+      <div class="row"><button class="ghost" id="oReset">Start over…</button></div>
+      <div class="row hide" id="oResetConfirm" style="margin-top:10px"><span>This wipes everything. Sure?</span><button id="oResetYes">Yes, wipe it</button><button class="ghost" id="oResetNo">Cancel</button></div>
+    </div>
+  </section>
+
+  <!-- ========== participant: My gift ========== -->
+  <section id="tGift" class="hide">
+    <style>
+    .tagzone{display:grid;place-items:center;padding:18px 0 34px}
+    .tag{position:relative;width:min(100%,500px);aspect-ratio:1.45;border:0;border-radius:24px;background:var(--cran2);color:var(--ink);padding:0;box-shadow:0 22px 40px -22px rgba(79,20,23,.8);font-family:inherit;font-weight:400;transition:transform .25s}
+    .tag:hover{transform:rotate(-1.2deg)}
+    .tag .rv,.tag .rh{position:absolute;background:var(--gold)}
+    .tag .rv{top:0;bottom:0;left:50%;width:30px;margin-left:-15px}.tag .rh{left:0;right:0;top:50%;height:30px;margin-top:-15px}
+    .tag .bw{position:absolute;top:-36px;left:50%;width:110px;height:82px;margin-left:-55px;color:var(--gold);filter:drop-shadow(0 2px 0 #b98a2c)}
+    .tag .face{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-3deg);background:var(--card);border-radius:18px;padding:14px 26px 16px;width:max-content;max-width:86%;box-shadow:0 6px 14px -6px rgba(0,0,0,.35)}
+    .tag .face::before{content:"";position:absolute;inset:6px;border:2px dashed rgba(123,34,38,.35);border-radius:13px}
+    .tag .small{display:block;font-size:16px;color:var(--pine);font-weight:400}
+    .tag .big{display:block;font-family:var(--h);font-size:clamp(22px,5.4vw,30px);color:var(--cran);line-height:1.6}
+    .tag .vb{display:none;margin-top:4px}
+    .tag.open{background:var(--card);aspect-ratio:1.3}
+    .tag.open::before{content:"";position:absolute;inset:12px;border:3px dashed rgba(123,34,38,.4);border-radius:16px}
+    .tag.open .rv,.tag.open .rh{display:none}
+    .tag.open .bw{color:var(--cran);filter:none}
+    .tag.open .face{background:transparent;box-shadow:none;transform:translate(-50%,-50%)}
+    .tag.open .face::before{display:none}
+    .tag.open .big{font-size:clamp(38px,9vw,58px);line-height:1.5}
+    .tag.open .vb{display:inline-block}
+    .tag .sbow{position:absolute;top:50%;width:54px;height:40px;margin-top:-20px;color:var(--cran);display:none}
+    .tag.open .sbow{display:block}
+    .tag .st1,.tag .st2{position:absolute;width:26px;height:26px;display:none}
+    .tag.open .st1,.tag.open .st2{display:block}
+    .wish{white-space:pre-wrap;background:#fff;border-radius:18px;padding:14px 16px;border:2px dashed var(--pink);min-height:64px;overflow-wrap:anywhere}
+    .chat{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:4px 2px 10px}
+    .b{max-width:82%;padding:8px 14px 10px;border-radius:20px 20px 20px 6px;background:#fff;border:2px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+    .b.me{align-self:flex-end;background:var(--cran);color:#fff4e6;border-color:transparent;border-radius:20px 20px 6px 20px}
+    .b small{display:block;font-size:13px;font-weight:400;opacity:.8}
+    .send{display:flex;gap:8px;margin-top:6px}.send input{flex:1;border-radius:999px}
+    .empty{color:var(--mut);font-size:15px;padding:6px 0}
+    .status{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+    .st{background:#fff;border-radius:18px;padding:10px 12px 12px;border:2px solid var(--line);text-align:center}
+    .st b{display:block;font-family:var(--h);font-weight:400;font-size:18px;color:var(--cran);line-height:1.7}.st span{font-size:13px;color:var(--mut)}
+    .st.in{border-color:var(--pink);background:#fff7f8}
+    .gv{margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--blush)}
+    </style>
+    <div class="tagzone">
+      <button class="tag" id="tag" aria-live="polite">
+        <span class="rv"></span><span class="rh"></span>
+        <svg class="bw"><use href="#bow"/></svg>
+        <svg class="sbow" style="left:-14px;transform:rotate(-90deg)"><use href="#bow"/></svg>
+        <svg class="sbow" style="right:-14px;transform:rotate(90deg)"><use href="#bow"/></svg>
+        <svg class="st1" style="top:22%;left:13%"><use href="#star"/></svg>
+        <svg class="st2" style="bottom:20%;right:14%"><use href="#star"/></svg>
+        <span class="face"><span class="small" id="tagSmall">psst… tap to unwrap</span><span class="big" id="tagBig">Who's your giftee?</span><span class="sticker vb" id="tagVibe"></span></span>
+      </button>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2 id="gwTitle">Their wishlist</h2>
+        <div class="wish" id="gifteeWish"></div>
+        <div class="gv" id="gifteeVibeBox"></div>
+        <h3 style="margin:24px 0 0">Ask them something</h3>
+        <p class="note" style="margin-top:0">They'll see it from "Your Santa". Your name stays a secret.</p>
+        <div class="chat" id="chatA"></div>
+        <form class="send" id="sendA"><input id="inA" maxlength="500" placeholder="Tea or coffee person?" aria-label="Message to your giftee"><button>Send</button></form>
+      </div>
+      <div class="panel">
+        <h2>Your wishlist</h2>
+        <textarea id="myWish" rows="5" maxlength="1500" placeholder="Sizes, colours, little things you love, things you have too many of already…"></textarea>
+        <div class="row" style="margin-top:10px"><button id="saveWish">Save wishlist</button><span id="wishSaved" class="ok"></span></div>
+        <h3 style="margin:24px 0 0">Notes from your Santa</h3>
+        <p class="note" style="margin-top:0">Someone is shopping for you! Answer their questions here.</p>
+        <div class="chat" id="chatB"></div>
+        <form class="send" id="sendB"><input id="inB" maxlength="500" placeholder="Reply to your Santa" aria-label="Message to your Santa"><button>Send</button></form>
+      </div>
+    </div>
+    <div class="panel"><h2>Who's in</h2><div class="status" id="status"></div></div>
+  </section>
+
+  <!-- ========== participant: Gift vibe quiz ========== -->
+  <section id="tVibe" class="hide">
+    <style>
+    .qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+    .dots{display:flex;gap:6px}.dots span{width:12px;height:12px;border-radius:50%;border:2px solid var(--cran)}.dots span.on{background:var(--cran)}
+    .qq{font-size:22px;font-weight:400;margin:6px 0 16px;line-height:1.35}
+    .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+    .opts button{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none;border-radius:18px;justify-content:flex-start;text-align:left;font-weight:400;padding:12px 16px;min-height:56px}
+    .opts button:hover{border-color:var(--pink);background:#fff7f8}
+    .vtag{position:relative;max-width:520px;margin:30px auto 10px;background:var(--card);border-radius:22px 22px 22px 22px;padding:44px 26px 26px;text-align:center;box-shadow:0 18px 36px -22px rgba(79,20,23,.7);transform:rotate(-1.5deg)}
+    .vtag::before{content:"";position:absolute;inset:9px;border:2px dashed rgba(123,34,38,.35);border-radius:16px}
+    .vtag .hole{position:absolute;top:16px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 2px var(--line)}
+    .vtag .str{position:absolute;top:-36px;left:50%;width:2px;height:60px;background:var(--gold);transform:rotate(8deg);transform-origin:bottom}
+    .vtag .you{font-weight:400;color:var(--pine)}
+    .vtag .vn{font-family:var(--h);font-size:clamp(30px,7vw,42px);color:var(--cran);line-height:1.6}
+    .vtag .chips{justify-content:center}
+    </style>
+    <div class="panel" id="quizBox">
+      <div class="qhead"><h2 style="margin:0">Gift vibe quiz</h2><div class="dots" id="qdots"></div></div>
+      <p class="mut" style="margin:0">Five silly questions. Your result becomes a little tag your Santa can see.</p>
+      <div class="qq" id="qq"></div>
+      <div class="opts" id="qopts"></div>
+    </div>
+    <div id="vibeResult" class="hide">
+      <div class="vtag"><span class="str"></span><span class="hole"></span>
+        <div class="you">your gift vibe is</div>
+        <div class="vn" id="vrName"></div>
+        <p id="vrBlurb" style="margin:4px 0 6px"></p>
+        <div class="note" style="margin:0">what your Santa will see:</div>
+        <div class="chips" id="vrIdeas"></div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:22px"><button class="ghost" id="retake">Retake the quiz</button><a class="btn" href="#gift">Back to my gift</a></div>
+    </div>
+  </section>
+
+  <!-- ========== participant: Guess my Santa ========== -->
+  <section id="tGuess" class="hide">
+    <style>
+    .gtags{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-top:16px}
+    .gtags button{position:relative;background:#fff;color:var(--cran);border:2px solid var(--line);box-shadow:none;border-radius:18px;flex-direction:column;padding:26px 10px 14px;min-height:104px;font-family:var(--h);font-weight:400;font-size:19px;line-height:1.6}
+    .gtags button::before{content:"";position:absolute;top:10px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;border:2px solid var(--line)}
+    .gtags button:hover{border-color:var(--pink)}
+    .gtags button.pick{background:var(--cran);color:#fff7ec;border-color:var(--cran);transform:rotate(-2deg)}
+    .gtags button.pick::before{border-color:#fff7ec}
+    .gtags button small{font-family:var(--b);font-size:13px;font-weight:400}
+    .meter{height:14px;border-radius:999px;background:#fff;border:2px solid var(--line);overflow:hidden;margin-top:6px}
+    .meter span{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--cran) 0 8px,var(--cran2) 8px 16px)}
+    .verdict{text-align:center;padding:10px 0}
+    .verdict .vn{font-family:var(--h);font-size:clamp(32px,8vw,48px);color:var(--cran);line-height:1.6}
+    </style>
+    <div class="panel hide" id="guessLocked" style="text-align:center">
+      <svg class="bowtop"><use href="#bow"/></svg>
+      <h2>No peeking yet!</h2>
+      <p style="margin:0 0 4px" id="glWhen"></p>
+      <p class="mut" style="margin:0">Guessing stays locked until gift swap day so the surprise isn't spoiled. Until then, chat with your Santa on the My gift tab and collect clues.</p>
+      <img src="/house.webp" alt="" style="width:170px;height:auto;display:block;margin:18px auto 0">
+    </div>
+    <div class="panel" id="guessOpen">
+      <h2>Who's your Santa?</h2>
+      <p class="mut" style="margin-top:0">It's gift swap day! Think back over your Santa's notes and the gift you got, then make your guess. You can change it until the big reveal. Guess right for 3 points!</p>
+      <p style="margin:0;font-weight:400" id="myGuessLine"></p>
+      <div class="gtags" id="guessTags"></div>
+      <div style="margin-top:22px"><span class="lab" id="guessCount"></span><div class="meter"><span id="guessMeter"></span></div></div>
+    </div>
+    <div class="panel hide" id="guessDone">
+      <svg class="bowtop"><use href="#bow"/></svg>
+      <div class="verdict"><div class="mut">your Secret Santa was</div><div class="vn" id="gdName"></div><p id="gdLine" style="margin:0;font-weight:400"></p></div>
+      <div class="row" style="justify-content:center;margin-top:12px"><a class="btn" href="#board">See the leaderboard</a></div>
+    </div>
+  </section>
+
+  <!-- ========== participant: Leaderboard ========== -->
+  <section id="tBoard" class="hide">
+    <style>
+    .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:12px}
+    .rule{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+    .rule b{display:block;font-family:var(--h);font-weight:400;font-size:20px;color:var(--cran);line-height:1.6}
+    .rv-list{list-style:none;padding:0;margin:0}
+    .rv-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 0;border-bottom:2px dashed var(--line);animation:pop .5s ease}
+    .rv-list li b{font-family:var(--h);font-weight:400;font-size:20px;color:var(--cran);line-height:1.6}
+    @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+    .lb{list-style:none;padding:0;margin:0}
+    .lb li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:2px dashed var(--line)}
+    .lb li:last-child{border:0}
+    .lb .rk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:400;background:#fff;border:2px solid var(--line);color:var(--cran)}
+    .lb li:nth-child(1) .rk{background:var(--gold);border-color:var(--gold);color:#3a0a12}
+    .lb .nm{font-family:var(--h);font-size:20px;color:var(--cran);line-height:1.6}
+    .lb .pts{font-weight:400;font-size:22px;color:var(--cran);text-align:right}
+    .lb .pts small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+    .lb .det{grid-column:2/4;font-size:14px;color:var(--mut)}
+    .badge{display:inline-block;font-size:12px;font-weight:400;border-radius:999px;padding:1px 10px;margin-right:4px}
+    .badge.s{background:var(--pine);color:#fff}.badge.k{background:var(--blush);color:var(--cran);border:1.5px dashed var(--pink)}
+    </style>
+    <div class="panel" id="boardLocked">
+      <h2>The leaderboard</h2>
+      <p class="mut" style="margin-top:0">On gift swap day, guessing opens, then the organizer does the big reveal and this unlocks. Here's how points work:</p>
+      <div class="rules">
+        <div class="rule"><b>Sherlock · 3 points</b>Guess your own Santa correctly.</div>
+        <div class="rule"><b>Sneaky Santa · 1 point</b>Your giftee guesses someone who isn't you.</div>
+      </div>
+      <p class="note" id="boardCount" style="margin-top:14px"></p>
+    </div>
+    <div id="boardOpen" class="hide">
+      <div class="panel">
+        <svg class="bowtop"><use href="#bow"/></svg>
+        <h2>The big reveal!</h2>
+        <ul class="rv-list" id="rvList"></ul>
+        <div class="row" id="rvCtrl" style="margin-top:16px"><button id="rvNext">Reveal the next Santa</button><button class="ghost" id="rvAll">Skip to the end</button></div>
+      </div>
+      <div class="panel hide" id="lbBox">
+        <h2>Leaderboard</h2>
+        <ol class="lb" id="lb"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="plaid"></div>
+<footer style="text-align:center;padding:20px 0 30px"><span style="font-family:var(--h);font-size:22px;color:var(--cran)">hello december</span></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=(id,on)=>$(id).classList.toggle('hide',!on);
+const qs=new URLSearchParams(location.search);
+const K=qs.get('k'),A=qs.get('a');
+const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return 'UTC'}})();
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let data=null,opened=store.get('ss-open-'+K)==='1',wishDirty=false;
+
+const VIBES={
+  cozy:{name:'Cozy Hermit',blurb:'Happiest under a blanket with something warm to sip.',ideas:['Fuzzy socks','A scented candle','Hot cocoa kit','A soft throw']},
+  snack:{name:'Snack Goblin',blurb:'The way to their heart is very much through their stomach.',ideas:['Fancy chocolates','Spicy snack box','Hot sauce set','Local sweets']},
+  glam:{name:'Sparkle Elf',blurb:'Never met a sequin, a lip gloss or a cute bag they didn\'t like.',ideas:['Dainty jewellery','Nail paint set','Mini perfumes','A cute pouch']},
+  gadget:{name:'Gadget Gremlin',blurb:'Lives for cables, clicky things and fairy lights that sync to music.',ideas:['Desk gadget','Cable organiser','Mini speaker','LED strip lights']},
+  book:{name:'Bookish Owl',blurb:'Would rather be in a quiet café corner with a novel and chai.',ideas:['A novel','Pretty notebook','Bookmarks','Loose-leaf tea']},
+  wild:{name:'Wild Reindeer',blurb:'Always planning the next trip, trek or spontaneous adventure.',ideas:['Water bottle','Travel pouch','A tiny plant','Packing cubes']},
+  craft:{name:'Crafty Robin',blurb:'Always making something: doodles, scrapbooks, a slightly wonky candle.',ideas:['A sketchbook','Watercolour set','Washi tapes','A DIY craft kit']},
+  spa:{name:'Spa Day Swan',blurb:'Their perfect evening is a face mask and zero notifications.',ideas:['Sheet masks','Bath salts','Silk scrunchies','A lip balm trio']},
+  disco:{name:'Disco Snowflake',blurb:'First on the dance floor, last to leave, and always has the aux.',ideas:['Cute earphone case','A mini disco ball','Karaoke mic','A vinyl or cassette']},
+  party:{name:'Party Penguin',blurb:'Can turn any quiet evening into a full-blown game night.',ideas:['A board game','Mocktail kit','Silly party glasses','A card game']}
+};
+// Each answer counts towards two vibes, so six answers a question can reach all ten.
+const QUIZ=[
+  {q:'Your perfect Saturday?',a:[['Blanket, movie marathon, no plans','cozy','spa'],['Trying every street food stall in town','snack','wild'],['Brunch, then a little shopping','glam','spa'],['Setting up something new and techy','gadget','craft'],['A café corner and a good book','book','cozy'],['Dancing at a house party','disco','party']]},
+  {q:'Pick your holiday drink',a:[['Hot cocoa with marshmallows','cozy','snack'],['Something pink and sparkly','glam','disco'],['Cold brew, I have things to build','gadget','craft'],['Masala chai, obviously','book','spa'],['Anything warm by a bonfire','wild','party'],['Whatever comes with the most snacks','snack','party']]},
+  {q:'Your phone wallpaper is…',a:[['A pet asleep','cozy','spa'],['A pretty food pic','snack','glam'],['A cute selfie','glam','disco'],['Dark and minimal','gadget','book'],['Something I painted or doodled','craft','book'],['Mountains or the sea','wild','disco']]},
+  {q:'Your bag always has…',a:[['A hoodie, just in case','cozy','wild'],['A snack, of course','snack','party'],['A mirror and lip gloss','glam','spa'],['A power bank and three cables','gadget','wild'],['A paperback and a pen','book','craft'],['Earphones with a playlist ready','disco','gadget']]},
+  {q:'In a Christmas movie, you\'re the one…',a:[['Asleep on the couch','cozy','spa'],['Guarding the dessert table','snack','party'],['In the best outfit','glam','disco'],['Fixing the fairy lights','gadget','craft'],['Hand-making everyone\'s cards','craft','book'],['Dragging everyone outside to see the snow','wild','party']]}
+];
+
+async function api(action,extra={}){
+  const r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,...extra})});
+  const j=await r.json().catch(()=>({error:'Something went wrong.'}));
+  if(!r.ok)throw new Error(j.error||'Something went wrong.');
+  return j;
+}
+function fail(e){show('loading',false);['setup','admin','tGift','tVibe','tGuess','tBoard','tabs'].forEach(s=>show(s,false));$('oopsText').textContent=e.message;show('oops',true)}
+const fmtDate=d=>{if(!d)return'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+const daysTo=d=>{if(!d)return null;const [y,m,dd]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,dd)-t)/864e5)};
+function meta(budget,date){
+  const p=[];if(budget)p.push('budget '+esc(budget));
+  if(date){const n=daysTo(date);p.push(esc(fmtDate(date))+(n>0?` · ${n} sleep${n>1?'s':''} to go`:n===0?' · it\'s today!':''))}
+  $('meta').innerHTML=p.map(x=>`<span class="pill">${x}</span>`).join('');
+}
+
+// ---------- setup ----------
+$('nameIn').innerHTML=[0,1,2,3,4,5].map(i=>`<input id="n${i}" placeholder="Name ${i+1}" maxlength="30" aria-label="Name ${i+1}">`).join('');
+$('drawBtn').addEventListener('click',async()=>{
+  const names=[0,1,2,3,4,5].map(i=>$('n'+i).value.trim());
+  $('drawBtn').disabled=true;$('setupErr').textContent='';
+  try{const r=await api('create',{names,budget:$('budget').value,date:$('date').value,a:A||undefined,tz:TZ});
+    store.set('ss-admin',r.a);location.href='/?a='+encodeURIComponent(r.a);
+  }catch(e){$('setupErr').textContent=e.message;$('drawBtn').disabled=false}
+});
+
+// ---------- organizer ----------
+let adm=null;
+function renderAdmin(){
+  meta(adm.budget,adm.date);$('who').textContent='organizer mode';
+  const base=location.origin+'/?k=';
+  $('links').innerHTML=adm.people.map(p=>{
+    const url=base+encodeURIComponent(p.code);
+    const wa='https://wa.me/?text='+encodeURIComponent(`🎅 Hey ${p.name}! Here's your private Secret Santa link. Don't share it: ${url}`);
+    const bits=p.joined?[p.wish?'wishlist ✓':'no wishlist yet',p.vibe?'quiz ✓':'no quiz yet',p.guessed?'guessed ✓':'no guess yet'].join(' · '):'Not opened yet';
+    return `<div class="pp"><div><b>${esc(p.name)}</b><small>${bits}</small></div>
+    <div class="row"><button class="ghost" data-copy="${esc(url)}">Copy link</button><a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></div></div>`}).join('');
+  if(document.activeElement!==$('oBudget'))$('oBudget').value=adm.budget||'';
+  if(document.activeElement!==$('oDate'))$('oDate').value=adm.date||'';
+  $('oReveal').textContent=adm.revealed?'Hide the reveal':'Reveal all Santas 🎁';
+  const g=adm.people.filter(p=>p.guessed).length;
+  const gd=adm.date?fmtDate(adm.date):'';
+  show('oGuess',!adm.revealed&&!(adm.guessOpen&&!adm.guessForced));
+  $('oGuess').textContent=adm.guessForced?'Close guessing again':'Open guessing now';
+  $('oGuessNote').textContent=adm.revealed?'Guessing closed at the reveal.':adm.guessOpen?(adm.guessForced?'Guessing is open early.':'Guessing is open. It\'s gift swap day!'):(gd?`Guessing opens by itself on ${gd}. Only open it early if you're swapping on another day.`:'Set a gift swap day, or open guessing yourself on the day.');
+  $('oRevealNote').textContent=adm.revealed?'Guessing is closed and the leaderboard is open.':`Closes guessing and opens the leaderboard. ${g} of ${adm.people.length} have guessed.`;
+}
+$('links').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied!'}catch(_){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy link',1600)});
+$('oSave').addEventListener('click',async()=>{adm=await api('adminUpdate',{a:A,budget:$('oBudget').value,date:$('oDate').value,tz:TZ});renderAdmin();$('oSaved').textContent='Saved!'});
+$('oGuess').addEventListener('click',async()=>{adm=await api('adminUpdate',{a:A,guessOpen:!adm.guessForced});renderAdmin()});
+$('oReveal').addEventListener('click',async()=>{adm=await api('adminUpdate',{a:A,revealed:!adm.revealed});renderAdmin()});
+$('oReset').addEventListener('click',()=>show('oResetConfirm',true));
+$('oResetNo').addEventListener('click',()=>show('oResetConfirm',false));
+$('oResetYes').addEventListener('click',async()=>{await api('reset',{a:A});location.href='/'});
+
+// ---------- participant: tabs ----------
+const TABS={gift:'tGift',vibe:'tVibe',guess:'tGuess',board:'tBoard'};
+function route(){
+  if(!data)return;
+  const t=TABS[location.hash.slice(1)]?location.hash.slice(1):'gift';
+  for(const [k,id] of Object.entries(TABS))show(id,k===t);
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+addEventListener('hashchange',()=>{route();scrollTo({top:$('tabs').offsetTop})});
+
+// ---------- participant: gift ----------
+function drawChat(id,list,mySide,other){
+  const el=$(id),atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<40,n=String(list.length);
+  if(el.dataset.n===n&&el.dataset.o===other)return;
+  el.innerHTML=list.length?list.map(x=>{const m=x.from===mySide;return `<div class="b ${m?'me':''}"><small>${m?'You':esc(other)}</small>${esc(x.text)}</div>`}).join(''):'<div class="empty">No notes yet.</div>';
+  if(atBottom||!el.dataset.n)el.scrollTop=el.scrollHeight;
+  el.dataset.n=n;el.dataset.o=other;
+}
+function renderGift(){
+  const d=data,gv=VIBES[d.gifteeVibe];
+  $('tag').classList.toggle('open',opened);
+  $('tagSmall').textContent=opened?"you're Secret Santa for":'psst… tap to unwrap';
+  $('tagBig').textContent=opened?d.giftee:"Who's your giftee?";
+  $('tagVibe').textContent=gv?gv.name:'';$('tagVibe').classList.toggle('hide',!gv);
+  $('gwTitle').textContent=opened?d.giftee+"'s wishlist":'Their wishlist';
+  $('gifteeWish').textContent=opened?(d.gifteeWish||'Nothing here yet. Ask them below!'):'Unwrap your tag first.';
+  $('gifteeWish').classList.toggle('mut',!opened||!d.gifteeWish);
+  show('gifteeVibeBox',opened);
+  $('gifteeVibeBox').innerHTML=gv?`<b>Their gift vibe: ${esc(gv.name)}</b><div class="note" style="margin:2px 0 0">${esc(gv.blurb)}</div><div class="chips">${gv.ideas.map(i=>`<span class="chip">${esc(i)}</span>`).join('')}</div>`:'<span class="note" style="margin:0">They haven\'t taken the gift vibe quiz yet. Their result will show up here.</span>';
+  if(!wishDirty&&document.activeElement!==$('myWish'))$('myWish').value=d.myWish||'';
+  drawChat('chatA',d.toGiftee,'santa',opened?d.giftee:'Your giftee');
+  drawChat('chatB',d.fromSanta,'giftee',d.santaName?d.santaName+' (your Santa)':'Your Santa');
+  $('status').innerHTML=d.status.map(p=>`<div class="st ${p.joined?'in':''}"><b>${esc(p.name)}</b><span>${p.joined?[p.wish&&'wishlist',p.vibe&&'quiz',p.guessed&&'guessed'].filter(Boolean).join(' · ')||'joined':'not here yet'}</span></div>`).join('');
+}
+$('tag').addEventListener('click',()=>{opened=!opened;store.set('ss-open-'+K,opened?'1':'');renderGift()});
+$('myWish').addEventListener('input',()=>{wishDirty=true;$('wishSaved').textContent=''});
+$('saveWish').addEventListener('click',async()=>{try{data=await api('wish',{k:K,text:$('myWish').value});wishDirty=false;$('wishSaved').textContent='Saved!';render()}catch(e){$('wishSaved').textContent=e.message}});
+async function send(to,input){const v=$(input).value.trim();if(!v)return;$(input).value='';try{data=await api('send',{k:K,to,text:v});render()}catch(e){$(input).value=v}}
+$('sendA').addEventListener('submit',e=>{e.preventDefault();send('giftee','inA')});
+$('sendB').addEventListener('submit',e=>{e.preventDefault();send('santa','inB')});
+
+// ---------- participant: quiz ----------
+let qStep=0,qAns=[],retaking=false;
+function renderQuiz(){
+  const done=data.myVibe&&!retaking;
+  show('quizBox',!done);show('vibeResult',!!done);
+  if(done){const v=VIBES[data.myVibe];$('vrName').textContent=v.name;$('vrBlurb').textContent=v.blurb;$('vrIdeas').innerHTML=v.ideas.map(i=>`<span class="chip">${esc(i)}</span>`).join('');return}
+  const q=QUIZ[qStep];
+  $('qdots').innerHTML=QUIZ.map((_,i)=>`<span class="${i<=qStep?'on':''}"></span>`).join('');
+  $('qq').textContent=q.q;
+  $('qopts').innerHTML=q.a.map(([t,v,w],i)=>`<button data-i="${i}">${esc(t)}</button>`).join('');
+}
+$('qopts').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-i]');if(!b)return;
+  qAns[qStep]=QUIZ[qStep].a[Number(b.dataset.i)].slice(1);
+  if(qStep<QUIZ.length-1){qStep++;renderQuiz();return}
+  const tally={};qAns.flat().forEach(v=>tally[v]=(tally[v]||0)+1);
+  const top=Math.max(...Object.values(tally));
+  // Tie-break: go back from the latest answer and pick (at random) one of its vibes that is tied for top.
+  let vibe;for(const pair of [...qAns].reverse()){const c=pair.filter(v=>tally[v]===top);if(c.length){vibe=c[Math.floor(Math.random()*c.length)];break}}
+  try{data=await api('quiz',{k:K,vibe});retaking=false;qStep=0;qAns=[];render()}catch(err){$('qq').textContent=err.message}
+});
+$('retake').addEventListener('click',()=>{retaking=true;qStep=0;qAns=[];renderQuiz()});
+
+// ---------- participant: guess ----------
+function renderGuess(){
+  const d=data;
+  show('guessLocked',!d.revealed&&!d.guessOpen);show('guessOpen',!d.revealed&&d.guessOpen);show('guessDone',!!d.revealed);
+  if(!d.revealed&&!d.guessOpen){const n=daysTo(d.date);$('glWhen').innerHTML=d.date?`Guessing opens on <b>${esc(fmtDate(d.date))}</b>${n>0?` · ${n} sleep${n>1?'s':''} to go`:''}`:'Guessing opens when the organizer starts it.';return}
+  if(d.revealed){
+    $('gdName').textContent=d.santaName;
+    const g=d.myGuess>=0?d.names[d.myGuess]:null;
+    $('gdLine').textContent=!g?'You didn\'t make a guess this time.':g===d.santaName?`You guessed ${g}. Sherlock! +3 points`:`You guessed ${g}. So close!`;
+    return;
+  }
+  $('myGuessLine').textContent=d.myGuess>=0?`Your guess: ${d.names[d.myGuess]}. Tap another name to change it.`:'Tap a name to make your guess.';
+  $('guessTags').innerHTML=d.names.map((n,i)=>i===d.me?'':`<button data-i="${i}" class="${i===d.myGuess?'pick':''}">${esc(n)}${i===d.myGuess?'<small>my guess</small>':''}</button>`).join('');
+  $('guessCount').textContent=`${d.guessCount} of ${d.names.length} elves have guessed`;
+  $('guessMeter').style.width=(d.guessCount/d.names.length*100)+'%';
+}
+$('guessTags').addEventListener('click',async e=>{const b=e.target.closest('button[data-i]');if(!b)return;try{data=await api('guess',{k:K,who:Number(b.dataset.i)});render()}catch(err){$('myGuessLine').textContent=err.message}});
+
+// ---------- participant: leaderboard ----------
+function renderBoard(){
+  const d=data;
+  show('boardLocked',!d.revealed);show('boardOpen',!!d.revealed);
+  if(!d.revealed){$('boardCount').textContent=d.guessOpen?`${d.guessCount} of ${d.names.length} elves have guessed so far.`:'';return}
+  const all=d.reveal.length;let n=Math.min(Number(store.get('ss-rv-'+K)||0),all);
+  const list=$('rvList');
+  if(Number(list.dataset.n||-1)!==n){
+    list.innerHTML=d.reveal.slice(0,n).map(r=>`<li><b>${esc(r.santa)}</b> was Secret Santa for <b>${esc(r.giftee)}</b></li>`).join('')||'<li class="mut" style="animation:none">Ready? Tap below to start the reveal.</li>';
+    list.dataset.n=n;
+  }
+  show('rvCtrl',n<all);show('lbBox',n>=all);
+  if(n>=all)$('lb').innerHTML=d.board.map((p,i)=>`<li><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="pts">${p.points}<small>pts</small></span>
+    <span class="det">${p.sherlock?'<span class="badge s">Sherlock</span>':''}${p.sneaky?'<span class="badge k">Sneaky Santa</span>':''}<span style="display:block">${p.guessed?`guessed ${esc(p.guessed)} · `:'no guess · '}Santa was ${esc(p.santa)}</span></span></li>`).join('');
+}
+$('rvNext').addEventListener('click',()=>{const n=Number(store.get('ss-rv-'+K)||0)+1;store.set('ss-rv-'+K,n);renderBoard()});
+$('rvAll').addEventListener('click',()=>{store.set('ss-rv-'+K,data.reveal.length);renderBoard()});
+
+function render(){
+  const d=data;meta(d.budget,d.date);$('who').textContent='hi '+d.name+'!';
+  show('dotVibe',!d.myVibe);show('dotGuess',!d.revealed&&d.guessOpen&&d.myGuess<0);
+  renderGift();renderQuiz();renderGuess();renderBoard();
+}
+
+// ---------- start ----------
+(async()=>{
+  try{
+    if(K){data=await api('me',{k:K});show('loading',false);show('tabs',true);render();route();
+      setInterval(async()=>{if(document.hidden)return;try{data=await api('me',{k:K});render()}catch(e){}},8000);return}
+    if(A){const s=await api('status');show('loading',false);
+      if(!s.exists){show('setup',true);return}
+      adm=await api('admin',{a:A});show('admin',true);renderAdmin();
+      setInterval(async()=>{if(document.hidden)return;try{adm=await api('admin',{a:A});renderAdmin()}catch(e){}},15000);return}
+    const s=await api('status');show('loading',false);
+    if(!s.exists){show('setup',true);return}
+    const saved=store.get('ss-admin');
+    if(saved){location.replace('/?a='+encodeURIComponent(saved));return}
+    show('noKey',true);
+  }catch(e){fail(e)}
+})();
+}
+</script>
+</body>
+</html>
