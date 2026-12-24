@@ -107,4 +107,8 @@ local-store.mjs              stand-in for Netlify Blobs, used by the local serve
 test/                        API tests
 netlify.toml                 Netlify publish and functions settings
 docs/screenshots/            images used in this README
+```
 
+## License
+
+[MIT](LICENSE). The fonts in `public/fonts` have their own licenses. The artwork in `public/house.webp` is not covered by this license.
