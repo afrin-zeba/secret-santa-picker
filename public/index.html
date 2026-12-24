@@ -19,22 +19,22 @@
 :root{color-scheme:light;--h:"Homemade Apple",cursive;--b:Alice,Georgia,serif;--paper:#f4e9da;--card:#fffaf2;--ink:#3b2420;--mut:#7d6559;--cran:#7b2226;--cran2:#9e2a2f;--pine:#2f4a3a;--gold:#e2b04a;--pink:#e7a6b3;--blush:#fbe3e7;--line:#e6d3bd}
 *{box-sizing:border-box;min-width:0}
 b,strong{font-weight:400;color:var(--cran)}
-body{margin:0;background:var(--paper) radial-gradient(rgba(123,34,38,.06) 1px,transparent 1.5px) 0 0/22px 22px;color:var(--ink);font:17px/1.6 var(--b);overflow-x:clip}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper) radial-gradient(rgba(123,34,38,.06) 1px,transparent 1.5px) 0 0/22px 22px;color:var(--ink);font:17px/1.6 var(--b);overflow-x:clip}
 h1,h2,h3{margin:0;font-family:var(--h);font-weight:400;line-height:1.5}
 /* Homemade Apple's space is very narrow and capitals like S have long lead-in strokes, so give words room */
 h1,h2,h3,header .kicker,#who,.pp b,.tag .big,.st b,.vtag .vn,.gtags button,.verdict .vn,.rule b,.rv-list li b,.lb .nm,footer span{word-spacing:.45em}
 .gtags button small,.st span,.pp small{word-spacing:normal}
 h2{font-size:25px;color:var(--cran);margin-bottom:8px}
 h3{font-size:19px;color:var(--pine)}
-button,input,textarea{font:inherit;font-size:16px}
+button,input,textarea,select{font:inherit;font-size:16px}
 button,.btn{cursor:pointer;border:0;border-radius:999px;min-height:46px;padding:8px 22px;font-family:var(--b);font-weight:400;font-size:17px;background:var(--cran);color:#fff7ec;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #4f1417;transition:transform .15s}
 button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #4f1417}
 button.ghost,.btn.ghost{background:var(--card);color:var(--cran);border:2px dashed var(--cran);box-shadow:none}
 .btn.wa{background:var(--pine);box-shadow:0 3px 0 #1c2e24}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-input,textarea{width:100%;padding:11px 14px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:var(--b)}
-input:focus,textarea:focus{border-color:var(--pink);outline:none;box-shadow:0 0 0 4px rgba(231,166,179,.35)}
+input,textarea,select{width:100%;padding:11px 14px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:var(--b)}
+input:focus,textarea:focus,select:focus{border-color:var(--pink);outline:none;box-shadow:0 0 0 4px rgba(231,166,179,.35)}
 .wrap{max-width:1000px;margin:0 auto;padding:0 18px}
 .mut{color:var(--mut)}.hide{display:none!important}
 .plaid{height:22px;background-color:#24382c;background-image:repeating-linear-gradient(90deg,rgba(158,42,47,.8) 0 6px,transparent 6px 11px,rgba(255,240,220,.45) 11px 12px,transparent 12px 18px),repeating-linear-gradient(0deg,rgba(158,42,47,.8) 0 6px,transparent 6px 11px,rgba(255,240,220,.45) 11px 12px,transparent 12px 18px)}
@@ -65,7 +65,7 @@ header .snow{position:absolute;inset:0;pointer-events:none}
 .hang i{width:2px;background:var(--gold);opacity:.8}
 .hang svg{margin-top:-4px}
 @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-header .kicker{font-family:var(--h);font-size:clamp(17px,3.6vw,22px);color:#fbd9df;display:block}
+header .kicker{font-family:var(--h);font-size:clamp(17px,3.6vw,22px);color:#fbd9df;display:block;margin-bottom:18px}
 header h1{font-size:clamp(36px,9vw,62px);line-height:1.4;position:relative}
 #who{font-family:var(--h);font-size:19px;margin-top:2px;min-height:1em}
 .meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
@@ -78,7 +78,7 @@ header h1{font-size:clamp(36px,9vw,62px);line-height:1.4;position:relative}
   <div class="hang" style="right:22%;animation-delay:-2s"><i style="height:44px"></i><svg width="34" height="34"><use href="#star"/></svg></div>
   <div class="hang" style="right:6%;animation-delay:-4s"><i style="height:86px"></i><svg width="44" height="44"><use href="#star"/></svg></div>
   <div class="wrap" style="position:relative">
-    <span class="kicker">our cozy little</span>
+    <span class="kicker">Our cozy little</span>
     <h1>Secret Santa</h1>
     <div id="who"></div>
     <div class="meta" id="meta"></div>
@@ -99,7 +99,7 @@ nav.tabs a i{font-style:normal;display:inline-block;min-width:7px;height:7px;bor
 </div></nav>
 
 <style>
-main.wrap{padding-top:44px;padding-bottom:50px}
+main.wrap{flex:1;width:100%;padding-top:44px;padding-bottom:50px}
 .panel{background:var(--card);border-radius:30px;padding:28px 26px;margin-bottom:24px;position:relative;box-shadow:0 10px 30px -20px rgba(80,30,20,.5)}
 .panel::before{content:"";position:absolute;inset:9px;border:2px dashed rgba(123,34,38,.28);border-radius:23px;pointer-events:none}
 .panel>*{position:relative}
@@ -129,19 +129,21 @@ hr{border:0;border-top:2px dashed var(--line);margin:22px 0}
 <main class="wrap">
   <div id="loading" class="msg mut"><img class="h" src="/house.webp" alt="A gingerbread house">warming up the cocoa…</div>
   <div id="oops" class="msg hide"><img class="h" src="/house.webp" alt="A gingerbread house"><h2>Oh no!</h2><p class="mut" id="oopsText"></p></div>
-  <div id="noKey" class="msg hide"><img class="h" src="/house.webp" alt="A gingerbread house"><h2>Find your little link</h2><p class="mut">The organizer sends everyone their own private link.<br>Open yours to see who you're shopping for.</p></div>
+  <section id="invite" class="msg hide"><img class="h" src="/house.webp" alt="A gingerbread house"><h2>You're invited!</h2><p class="mut">Your invite opens once, then turns into your own private link.<br>Open it in the browser you normally use.</p><button id="claimBtn">Open my gift</button><p id="claimErr" class="err" role="status"></p></section>
 
   <!-- setup -->
   <section id="setup" class="panel hide" style="margin-top:20px">
     <svg class="bowtop"><use href="#bow"/></svg>
     <h2>Let's set it up</h2>
+    <p class="mut" style="margin-top:0">Already invited? Open the link your organizer sent you instead.</p>
     <p class="mut" style="margin-top:0">Write down everyone's name, then draw. Nobody gets themselves, and it goes round in one big circle so no two people just swap.</p>
-    <div class="field"><label>The six of you</label><div class="six" id="nameIn"></div></div>
+    <div class="field"><span class="lab">Who's playing? (3 to 30 people)</span><div class="six" id="nameIn"></div><button class="ghost" id="moreNames" style="margin-top:10px">Add a name</button></div>
     <div class="six">
       <div class="field"><label for="budget">Budget</label><input id="budget" placeholder="₹1,000"></div>
       <div class="field"><label for="date">Gift swap day</label><input id="date" type="date"></div>
     </div>
     <div class="row" style="margin-top:6px"><button id="drawBtn">Draw names ✨</button><span id="setupErr" class="err"></span></div>
+    <div id="myGroups" class="hide"><hr><span class="lab">Groups you organize</span><div id="myGroupList"></div></div>
   </section>
 
   <!-- organizer -->
@@ -152,9 +154,22 @@ hr{border:0;border-top:2px dashed var(--line);margin:22px 0}
     </div>
     <div class="panel">
       <h2>Send out the links</h2>
-      <p class="mut" style="margin-top:0">Each link is private. Whoever opens it sees that person's giftee, so send each one only to its owner.</p>
+      <p class="mut" style="margin-top:0" id="linksNote"></p>
       <style>.pp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0;border-bottom:2px dashed var(--line)}.pp:last-child{border:0}.pp b{display:block;font-family:var(--h);font-weight:400;font-size:20px;color:var(--cran);line-height:1.7;margin-bottom:2px}.pp small{display:block;color:var(--mut);font-size:14px}@media(max-width:560px){.pp{grid-template-columns:minmax(0,1fr)}}</style>
       <div id="links"></div>
+    </div>
+    <div class="panel">
+      <h2>Change the group</h2>
+      <p class="mut" style="margin-top:0">Adding or removing someone gives one other person a new giftee and clears that pair's chat. Everyone else keeps theirs.</p>
+      <div class="six">
+        <div class="field"><label for="pWho">Person</label><select id="pWho"></select></div>
+        <div class="field"><label for="pName">New name</label><input id="pName" maxlength="30"></div>
+      </div>
+      <div class="row"><button id="pRename">Rename</button><button class="ghost" id="pInvite">New invite…</button><button class="ghost" id="pRemove">Remove…</button></div>
+      <div class="row hide" id="pConfirm" style="margin-top:10px"><span id="pConfirmText"></span><button id="pYes">Yes, do it</button><button class="ghost" id="pNo">Cancel</button></div>
+      <hr>
+      <div class="field"><label for="aName">Add someone</label><input id="aName" maxlength="30" placeholder="Name"></div>
+      <div class="row"><button id="aAdd">Add</button><span id="pMsg" role="status"></span></div>
     </div>
     <div class="panel">
       <h2>The details</h2>
@@ -162,16 +177,16 @@ hr{border:0;border-top:2px dashed var(--line);margin:22px 0}
         <div class="field"><label for="oBudget">Budget</label><input id="oBudget"></div>
         <div class="field"><label for="oDate">Gift swap day</label><input id="oDate" type="date"></div>
       </div>
-      <div class="row"><button id="oSave">Save</button><span id="oSaved" class="ok"></span></div>
+      <div class="row"><button id="oSave">Save</button><span id="oSaved" role="status"></span></div>
       <hr>
-      <div class="row"><button class="ghost" id="oGuess"></button><span class="note" style="margin:0" id="oGuessNote"></span></div>
+      <div class="row"><button class="ghost" id="oGuess"></button><span class="note" style="margin:0" id="oGuessNote"></span><span id="oGuessErr" role="status"></span></div>
       <hr>
-      <div class="row"><button id="oReveal"></button><span class="note" style="margin:0" id="oRevealNote"></span></div>
+      <div class="row"><button id="oReveal"></button><span class="note" style="margin:0" id="oRevealNote"></span><span id="oRevealErr" role="status"></span></div>
       <hr>
       <span class="lab">Start over</span>
       <p class="note" style="margin-top:0">Clears the draw, wishlists, quiz results, guesses and messages. Old links stop working.</p>
       <div class="row"><button class="ghost" id="oReset">Start over…</button></div>
-      <div class="row hide" id="oResetConfirm" style="margin-top:10px"><span>This wipes everything. Sure?</span><button id="oResetYes">Yes, wipe it</button><button class="ghost" id="oResetNo">Cancel</button></div>
+      <div class="row hide" id="oResetConfirm" style="margin-top:10px"><span>This wipes everything. Sure?</span><button id="oResetYes">Yes, wipe it</button><button class="ghost" id="oResetNo">Cancel</button><span id="oResetErr" role="status"></span></div>
     </div>
   </section>
 
@@ -195,6 +210,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:22px 0}
     .tag.open .bw{color:var(--cran);filter:none}
     .tag.open .face{background:transparent;box-shadow:none;transform:translate(-50%,-50%)}
     .tag.open .face::before{display:none}
+    .tag.open .small{margin-bottom:14px}
     .tag.open .big{font-size:clamp(38px,9vw,58px);line-height:1.5}
     .tag.open .vb{display:inline-block}
     .tag .sbow{position:absolute;top:50%;width:54px;height:40px;margin-top:-20px;color:var(--cran);display:none}
@@ -225,6 +241,10 @@ hr{border:0;border-top:2px dashed var(--line);margin:22px 0}
         <svg class="st2" style="bottom:20%;right:14%"><use href="#star"/></svg>
         <span class="face"><span class="small" id="tagSmall">psst… tap to unwrap</span><span class="big" id="tagBig">Who's your giftee?</span><span class="sticker vb" id="tagVibe"></span></span>
       </button>
+    </div>
+    <div class="panel">
+      <p id="resetNote" class="err hide" style="margin:0 0 10px">Your link was reset by the organizer. If you didn't ask for that, someone else may have opened your page, so check with them.</p>
+      <div class="row"><button class="ghost" id="copyMine">Copy my private link</button><span class="note" style="margin:0">Keep it somewhere safe. It's your way back in, and only for you.</span></div>
     </div>
     <div class="grid2">
       <div class="panel">
@@ -370,6 +390,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:22px 0}
       <svg class="tw" style="top:22px;left:26%" aria-hidden="true"><use href="#star"/></svg><svg class="tw" style="top:30px;right:24%;width:12px;height:12px" aria-hidden="true"><use href="#star"/></svg>
       <h2>Christmas bingo</h2>
       <div class="bgrid" id="bgrid"></div>
+      <p id="bErr" class="err" role="status" style="margin:0;text-align:center"></p>
     </div>
   </section>
 
@@ -439,7 +460,7 @@ hr{border:0;border-top:2px dashed var(--line);margin:22px 0}
 </style>
 <div id="vpop" class="hide" role="tooltip"><i></i><b></b><span></span></div>
 <div class="plaid"></div>
-<footer style="text-align:center;padding:20px 0 30px"><span style="font-family:var(--h);font-size:22px;color:var(--cran)">hello december</span></footer>
+<footer style="text-align:center;padding:14px 0 12px"><span style="font-family:var(--h);font-size:22px;color:var(--cran)">hello december</span></footer>
 
 <script>
 {
@@ -447,10 +468,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=(id,on)=>$(id).classList.toggle('hide',!on);
 const qs=new URLSearchParams(location.search);
-const K=qs.get('k'),A=qs.get('a');
+const K=qs.get('k'),A=qs.get('a'),I=qs.get('i'),G=qs.get('g')||undefined; // no g: the original single group
+const link=o=>'/?'+new URLSearchParams(G?{g:G,...o}:o);
 const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return 'UTC'}})();
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let data=null,opened=store.get('ss-open-'+K)==='1',wishDirty=false;
+let data=null,opened=false,openKey='',wishDirty=false;
 
 const VIBES={
   cozy:{name:'Cozy Hermit',blurb:'Happiest under a blanket with something warm to sip.',ideas:['Fuzzy socks','A scented candle','Hot cocoa kit','A soft throw']},
@@ -474,41 +496,65 @@ const QUIZ=[
 ];
 
 async function api(action,extra={}){
-  const r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,...extra})});
+  let r;
+  try{r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,g:G,...extra})})}
+  catch(e){throw new Error("Can't reach the server. Check your connection and try again.")}
   const j=await r.json().catch(()=>({error:'Something went wrong.'}));
-  if(!r.ok)throw new Error(j.error||'Something went wrong.');
+  if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong.'),{status:r.status});
   return j;
 }
+// runs a button's action, showing the result or the error next to it
+async function run(btn,msg,fn){
+  const m=$(msg);btn.disabled=true;m.textContent='';
+  try{m.textContent=await fn()||'';m.className='ok'}catch(e){m.textContent=e.message;m.className='err'}
+  btn.disabled=false;
+}
+async function copy(b){const t=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied!'}catch(_){b.textContent='Copy failed'}setTimeout(()=>b.textContent=t,1600)}
 function fail(e){show('loading',false);['setup','admin','tGift','tVibe','tGuess','tBingo','tBoard','tabs'].forEach(s=>show(s,false));$('oopsText').textContent=e.message;show('oops',true)}
 const fmtDate=d=>{if(!d)return'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
 const daysTo=d=>{if(!d)return null;const [y,m,dd]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,dd)-t)/864e5)};
 function meta(budget,date){
-  const p=[];if(budget)p.push('budget '+esc(budget));
+  const p=[];if(budget)p.push('Budget '+esc(budget));
   if(date){const n=daysTo(date);p.push(esc(fmtDate(date))+(n>0?` · ${n} sleep${n>1?'s':''} to go`:n===0?' · it\'s today!':''))}
   $('meta').innerHTML=p.map(x=>`<span class="pill">${x}</span>`).join('');
 }
 
 // ---------- setup ----------
-$('nameIn').innerHTML=[0,1,2,3,4,5].map(i=>`<input id="n${i}" placeholder="Name ${i+1}" maxlength="30" aria-label="Name ${i+1}">`).join('');
-$('drawBtn').addEventListener('click',async()=>{
-  const names=[0,1,2,3,4,5].map(i=>$('n'+i).value.trim());
-  $('drawBtn').disabled=true;$('setupErr').textContent='';
-  try{const r=await api('create',{names,budget:$('budget').value,date:$('date').value,a:A||undefined,tz:TZ});
-    store.set('ss-admin',r.a);location.href='/?a='+encodeURIComponent(r.a);
-  }catch(e){$('setupErr').textContent=e.message;$('drawBtn').disabled=false}
-});
+function addNameBox(){
+  const i=$('nameIn').childElementCount+1;
+  $('nameIn').insertAdjacentHTML('beforeend',`<input placeholder="Name ${i}" maxlength="30" aria-label="Name ${i}">`);
+  show('moreNames',i<30);
+}
+for(let i=0;i<6;i++)addNameBox();
+$('moreNames').addEventListener('click',()=>{addNameBox();$('nameIn').lastChild.focus()});
+$('drawBtn').addEventListener('click',()=>run($('drawBtn'),'setupErr',async()=>{
+  const names=[...$('nameIn').children].map(x=>x.value.trim()).filter(Boolean);
+  const r=await api('create',{names,budget:$('budget').value,date:$('date').value,tz:TZ});
+  location.href='/?'+new URLSearchParams(r);
+}));
+// organizer pages opened in this browser: [{url,label}]
+function myGroups(){
+  let l=[];try{l=JSON.parse(store.get('ss-groups'))||[]}catch(e){}
+  const old=store.get('ss-admin');
+  if(old){const url='/?a='+encodeURIComponent(old);if(!l.some(x=>x.url===url))l.push({url,label:'Your first group'})}
+  return l;
+}
+function rememberGroup(label){store.set('ss-groups',JSON.stringify([...(label?[{url:link({a:A}),label}]:[]),...myGroups().filter(x=>x.url!==link({a:A}))]))}
 
 // ---------- organizer ----------
 let adm=null;
 function renderAdmin(){
   meta(adm.budget,adm.date);$('who').textContent='organizer mode';
-  const base=location.origin+'/?k=';
+  $('linksNote').textContent=adm.oneTime?"Each invite works once and becomes that person's private link, which you won't see. Send each one only to its owner.":"Each link is private. Whoever opens it sees that person's giftee, so send each one only to its owner.";
   $('links').innerHTML=adm.people.map(p=>{
-    const url=base+encodeURIComponent(p.code);
-    const wa='https://wa.me/?text='+encodeURIComponent(`🎅 Hey ${p.name}! Here's your private Secret Santa link. Don't share it: ${url}`);
-    const bits=p.joined?[p.wish?'wishlist ✓':'no wishlist yet',VIBES[p.vibe]?VIBES[p.vibe].name:'no quiz yet',p.guessed?'guessed ✓':'no guess yet'].join(' · '):'Not opened yet';
+    const url=p.invite?location.origin+link({i:p.invite}):p.code?location.origin+link({k:p.code}):'';
+    const wa='https://wa.me/?text='+encodeURIComponent(`🎅 Hey ${p.name}! Here's your private Secret Santa ${p.invite?'invite. It only works once, so':'link.'} ${p.invite?'don':'Don'}'t share it: ${url}`);
+    const bits=p.joined?[p.wish?'wishlist ✓':'no wishlist yet',VIBES[p.vibe]?VIBES[p.vibe].name:'no quiz yet',p.guessed?'guessed ✓':'no guess yet'].join(' · '):url?'Not opened yet':'Invite opened';
     return `<div class="pp"><div><b>${esc(p.name)}</b><small>${bits}</small></div>
-    <div class="row"><button class="ghost" data-copy="${esc(url)}">Copy link</button><a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></div></div>`}).join('');
+    ${url?`<div class="row"><button class="ghost" data-copy="${esc(url)}">Copy link</button><a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}</div>`}).join('');
+  const names=adm.people.map(p=>p.name),sel=$('pWho');
+  if([...sel.options].map(o=>o.value).join('\n')!==names.join('\n')){const v=sel.value;sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');if(names.includes(v))sel.value=v;show('pConfirm',false)}
+  show('pInvite',adm.oneTime);
   if(document.activeElement!==$('oBudget'))$('oBudget').value=adm.budget||'';
   if(document.activeElement!==$('oDate'))$('oDate').value=adm.date||'';
   $('oReveal').textContent=adm.revealed?'Hide the reveal':'Reveal all Santas 🎁';
@@ -519,13 +565,33 @@ function renderAdmin(){
   $('oGuessNote').textContent=adm.revealed?'Guessing closed at the reveal.':adm.guessOpen?(adm.guessForced?'Guessing is open early.':'Guessing is open. It\'s gift swap day!'):(gd?`Guessing opens by itself on ${gd}. Only open it early if you're swapping on another day.`:'Set a gift swap day, or open guessing yourself on the day.');
   $('oRevealNote').textContent=adm.revealed?'Guessing is closed and the leaderboard is open.':`Closes guessing and opens the leaderboard. ${g} of ${adm.people.length} have guessed.`;
 }
-$('links').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied!'}catch(_){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy link',1600)});
-$('oSave').addEventListener('click',async()=>{adm=await api('adminUpdate',{a:A,budget:$('oBudget').value,date:$('oDate').value,tz:TZ});renderAdmin();$('oSaved').textContent='Saved!'});
-$('oGuess').addEventListener('click',async()=>{adm=await api('adminUpdate',{a:A,guessOpen:!adm.guessForced});renderAdmin()});
-$('oReveal').addEventListener('click',async()=>{adm=await api('adminUpdate',{a:A,revealed:!adm.revealed});renderAdmin()});
+$('links').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b)});
+const change=async(action,extra)=>{adm=await api(action,{a:A,...extra});renderAdmin()};
+let pending=null;
+function ask(text,action,done){const name=$('pWho').value;pending={action,name,done};$('pConfirmText').textContent=text(name);show('pConfirm',true)}
+$('pRename').addEventListener('click',()=>run($('pRename'),'pMsg',async()=>{await change('rename',{name:$('pWho').value,to:$('pName').value});$('pName').value='';return 'Renamed!'}));
+$('pInvite').addEventListener('click',()=>ask(n=>`${n}'s current link will stop working, and they'll be told it was reset. Sure?`,'reinvite','New invite ready. Send it from the list above.'));
+$('pRemove').addEventListener('click',()=>ask(n=>`This deletes ${n}'s wishlist, chats and guess. Sure?`,'removePerson','Removed. One Santa has a new giftee, and their page will tell them.'));
+$('pWho').addEventListener('change',()=>show('pConfirm',false));
+$('pNo').addEventListener('click',()=>show('pConfirm',false));
+$('pYes').addEventListener('click',()=>run($('pYes'),'pMsg',async()=>{const {action,name,done}=pending;await change(action,{name});show('pConfirm',false);return done}));
+$('aAdd').addEventListener('click',()=>run($('aAdd'),'pMsg',async()=>{await change('addPerson',{to:$('aName').value});$('aName').value='';return 'Added! Send their link from the list above. One Santa has a new giftee, and their page will tell them.'}));
+$('oSave').addEventListener('click',()=>run($('oSave'),'oSaved',async()=>{await change('adminUpdate',{budget:$('oBudget').value,date:$('oDate').value,tz:TZ});return 'Saved!'}));
+$('oGuess').addEventListener('click',()=>run($('oGuess'),'oGuessErr',()=>change('adminUpdate',{guessOpen:!adm.guessForced})));
+$('oReveal').addEventListener('click',()=>run($('oReveal'),'oRevealErr',()=>change('adminUpdate',{revealed:!adm.revealed})));
 $('oReset').addEventListener('click',()=>show('oResetConfirm',true));
 $('oResetNo').addEventListener('click',()=>show('oResetConfirm',false));
-$('oResetYes').addEventListener('click',async()=>{await api('reset',{a:A});location.href='/'});
+$('oResetYes').addEventListener('click',()=>run($('oResetYes'),'oResetErr',async()=>{
+  await api('reset',{a:A});
+  if(store.get('ss-admin')===A)store.set('ss-admin','');
+  rememberGroup(null);location.href='/';
+}));
+
+// ---------- invite ----------
+$('claimBtn').addEventListener('click',()=>run($('claimBtn'),'claimErr',async()=>{
+  const {k}=await api('claim',{i:I});
+  store.set('ss-inv-'+I,k);location.replace(link({k}));
+}));
 
 // ---------- participant: tabs ----------
 const TABS={gift:'tGift',vibe:'tVibe',guess:'tGuess',bingo:'tBingo',board:'tBoard'};
@@ -548,7 +614,7 @@ function snow(on){
 
 // ---------- participant: gift ----------
 function drawChat(id,list,mySide,other){
-  const el=$(id),atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<40,n=String(list.length);
+  const el=$(id),atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<40,n=list.length+'-'+list.at(-1)?.t;
   if(el.dataset.n===n&&el.dataset.o===other)return;
   el.innerHTML=list.length?list.map(x=>{const m=x.from===mySide;return `<div class="b ${m?'me':''}"><small>${m?'You':esc(other)}</small>${esc(x.text)}</div>`}).join(''):'<div class="empty">No notes yet.</div>';
   if(atBottom||!el.dataset.n)el.scrollTop=el.scrollHeight;
@@ -556,8 +622,12 @@ function drawChat(id,list,mySide,other){
 }
 function renderGift(){
   const d=data,gv=VIBES[d.gifteeVibe];
+  // a new giftee gets a new key, so the gift wraps itself again
+  const key='ss-open-'+K+(d.swaps?'-'+d.swaps:'');
+  if(key!==openKey){openKey=key;opened=store.get(key)==='1'}
+  show('resetNote',d.resets>0);
   $('tag').classList.toggle('open',opened);
-  $('tagSmall').textContent=opened?"you're Secret Santa for":'psst… tap to unwrap';
+  $('tagSmall').textContent=opened?"You're gifting":d.swaps?'Your giftee changed! Tap to unwrap':'psst… tap to unwrap';
   $('tagBig').textContent=opened?d.giftee:"Who's your giftee?";
   $('tagVibe').textContent=gv?gv.name:'';$('tagVibe').classList.toggle('hide',!gv);
   if(gv){$('tagVibe').dataset.vibe=d.gifteeVibe;$('tagVibe').setAttribute('role','button');$('tagVibe').tabIndex=0}
@@ -571,7 +641,9 @@ function renderGift(){
   drawChat('chatB',d.fromSanta,'giftee',d.santaName?d.santaName+' (your Santa)':'Your Santa');
   $('status').innerHTML=d.status.map(p=>`<div class="st ${p.joined?'in':''}"><b>${esc(p.name)}</b>${VIBES[p.vibe]?`<span class="sticker sm" ${vb(p.vibe)}>${esc(VIBES[p.vibe].name)}</span>`:''}<span style="display:block">${p.joined?[p.wish&&'wishlist',p.guessed&&'guessed'].filter(Boolean).join(' · ')||'joined':'not here yet'}</span></div>`).join('');
 }
-$('tag').addEventListener('click',()=>{opened=!opened;store.set('ss-open-'+K,opened?'1':'');renderGift()});
+$('tag').addEventListener('click',()=>{opened=!opened;store.set(openKey,opened?'1':'');renderGift()});
+$('copyMine').dataset.copy=location.origin+link({k:K});
+$('copyMine').addEventListener('click',()=>copy($('copyMine')));
 $('myWish').addEventListener('input',()=>{wishDirty=true;$('wishSaved').textContent=''});
 $('saveWish').addEventListener('click',async()=>{try{data=await api('wish',{k:K,text:$('myWish').value});wishDirty=false;$('wishSaved').textContent='Saved!';render()}catch(e){$('wishSaved').textContent=e.message}});
 async function send(to,input){const v=$(input).value.trim();if(!v)return;$(input).value='';try{data=await api('send',{k:K,to,text:v});render()}catch(e){$(input).value=v}}
@@ -646,7 +718,7 @@ function renderGuess(){
   $('guessCount').textContent=`${d.guessCount} of ${d.names.length} elves have guessed`;
   $('guessMeter').style.width=(d.guessCount/d.names.length*100)+'%';
 }
-$('guessTags').addEventListener('click',async e=>{const b=e.target.closest('button[data-i]');if(!b)return;try{data=await api('guess',{k:K,who:Number(b.dataset.i)});render()}catch(err){$('myGuessLine').textContent=err.message}});
+$('guessTags').addEventListener('click',async e=>{const b=e.target.closest('button[data-i]');if(!b)return;try{data=await api('guess',{k:K,who:data.names[b.dataset.i]});render()}catch(err){$('myGuessLine').textContent=err.message}});
 
 // ---------- participant: leaderboard ----------
 function renderRace(race){
@@ -699,11 +771,11 @@ function celebrate(text){
 $('bgrid').addEventListener('click',async e=>{
   const b=e.target.closest('.sq');if(!b)return;
   const pos=Number(b.dataset.pos),before=linesDone(bCells).length,wasFull=bCells===511;
-  bPending++;const seq=++bSeq;   // mark the save as in progress first, so the redraw keeps this tap
+  $('bErr').textContent='';bPending++;const seq=++bSeq;   // mark the save as in progress first, so the redraw keeps this tap
   bCells^=1<<bOrder[pos];renderBingo();
   const after=linesDone(bCells).length;
   if(bCells===511&&!wasFull)celebrate('Full card!');else if(after>before)celebrate('Bingo!');
-  try{const r=await api('bingo',{k:K,cells:bCells});if(seq===bSeq)data=r}catch(err){}finally{bPending--;if(bPending===0)render()}
+  try{const r=await api('bingo',{k:K,cells:bCells});if(seq===bSeq)data=r}catch(err){$('bErr').textContent="Couldn't save, try again."}finally{bPending--;if(bPending===0)render()}
 });
 
 function render(){
@@ -716,16 +788,15 @@ function render(){
 (async()=>{
   try{
     if(K){data=await api('me',{k:K});show('loading',false);show('tabs',true);render();route();
-      setInterval(async()=>{if(document.hidden)return;try{data=await api('me',{k:K});render()}catch(e){}},8000);return}
-    if(A){const s=await api('status');show('loading',false);
-      if(!s.exists){show('setup',true);return}
-      adm=await api('admin',{a:A});show('admin',true);renderAdmin();
+      setInterval(async()=>{if(document.hidden)return;try{data=await api('me',{k:K});render()}catch(e){if(e.status===403||e.status===404)fail(e)}},8000);return}
+    if(A){adm=await api('admin',{a:A});show('loading',false);show('admin',true);renderAdmin();
+      rememberGroup(adm.people.map(p=>p.name).join(', '));
       setInterval(async()=>{if(document.hidden)return;try{adm=await api('admin',{a:A});renderAdmin()}catch(e){}},15000);return}
-    const s=await api('status');show('loading',false);
-    if(!s.exists){show('setup',true);return}
-    const saved=store.get('ss-admin');
-    if(saved){location.replace('/?a='+encodeURIComponent(saved));return}
-    show('noKey',true);
+    show('loading',false);
+    if(I){const k=store.get('ss-inv-'+I);if(k)location.replace(link({k}));else show('invite',true);return}
+    show('setup',true);
+    const mine=myGroups();show('myGroups',mine.length>0);
+    $('myGroupList').innerHTML=mine.map(x=>`<p style="margin:4px 0"><a href="${esc(x.url)}">${esc(x.label)}</a></p>`).join('');
   }catch(e){fail(e)}
 })();
 }
